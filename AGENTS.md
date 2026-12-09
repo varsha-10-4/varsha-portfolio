@@ -168,11 +168,14 @@ Then visit `http://localhost:8000`.
 
 1. **No build tooling.** Do not add npm, Vite, React, etc. unless explicitly asked. Keep edits to plain HTML/CSS/JS.
 2. **Relative paths matter.** From `case-studies/travelease/index.html`, assets and shared files use `../../` prefixes (CSS, JS, images, back to index).
-3. **Responsive breakpoints** are at `1120px`, `860px`, and `520px` in `css/style.css`.
+3. **Responsive breakpoints** are at `1120px`, `1024px`, `860px`, and `520px` in `css/style.css`. The `1024px` breakpoint handles tablet transitions (hero split grid stacks, featured card stacks to single column, project visual min-height reduces).
 4. **Placeholders exist** in the case study for checkout, favourites, and style-guide screens (`cs-image-placeholder` divs) and a Figma prototype embed (`prototype-embed-wrap`). These are intentional TODOs.
 5. **Contact email appears in multiple places** (sidebar, Home quick-links, Contact section, case-study footer). Keep it consistent: `shidlingvarsha@gmail.com`.
 6. **Images use `loading="lazy"`** where appropriate. New images should go in `assets/images/` and be referenced relatively.
-7. **The `.gitignore`** covers OS files, editor/IDE artifacts, env files, logs, `node_modules/`, and common build dirs.
+7. **Responsive image strategy**: All large TravelEase case-study images now use `<picture>` with `srcset` (`-600`, `-1200`, original widths) and `sizes` attributes. Resized WebP/PNG variants (`*-600.webp`, `*-600.png`, `*-1200.webp`, `*-1200.png`) live alongside originals in `assets/images/travel-case/`. Above-fold images (Splash) use `loading="eager"` + `fetchpriority="high"`; all below-fold images use `loading="lazy"`.
+8. **Clickable cards**: The TravelEase featured card on the homepage wraps the entire `.featured-project-card` in an `<a class="card-link-wrap">` anchor. The inner "Read case study" link was replaced with a `<span>` to avoid invalid nested anchors. Keyboard focus is indicated via `.card-link-wrap:focus-visible .featured-project-card` (accent outline).
+9. **UI Kit image**: `.ui-kit-section img` uses `max-width: 100%` (not `max-width: none`) to prevent overflow on narrow screens, with `max-height: 600px` cap preserved for desktop.
+10. **The `.gitignore`** covers OS files, editor/IDE artifacts, env files, logs, `node_modules/`, and common build dirs.
 
 ## When in doubt
 
