@@ -129,7 +129,7 @@
 
       <!-- 01 -->
       <section class="case-study-block" aria-labelledby="cs-start-simple">
-        <div class="cs-detail-grid cs-detail-grid--stack">
+        <div class="cs-detail-grid">
           <div class="cs-detail-content">
             <span class="cs-section-num">01</span>
             <h3 id="cs-start-simple">Start simple</h3>
@@ -162,7 +162,7 @@
 
       <!-- 02 -->
       <section class="case-study-block" aria-labelledby="cs-photos-first">
-        <div class="cs-detail-grid cs-detail-grid--stack">
+        <div class="cs-detail-grid">
           <div class="cs-detail-content">
             <span class="cs-section-num">02</span>
             <h3 id="cs-photos-first">Photos first</h3>
@@ -183,7 +183,7 @@
 
       <!-- 03 -->
       <section class="case-study-block" aria-labelledby="cs-map">
-        <div class="cs-detail-grid cs-detail-grid--stack">
+        <div class="cs-detail-grid">
           <div class="cs-detail-content">
             <span class="cs-section-num">03</span>
             <h3 id="cs-map">List and map together</h3>
@@ -195,8 +195,8 @@
               <figcaption>List view</figcaption>
             </figure>
             <figure>
-              <img src="../../assets/images/Stay details.png" alt="TravelEase stay details" loading="lazy" />
-              <figcaption>Stay details</figcaption>
+              <img src="../../assets/images/Map view.png" alt="TravelEase map view" loading="lazy" />
+              <figcaption>Map view</figcaption>
             </figure>
           </div>
         </div>
@@ -210,9 +210,15 @@
             <h3 id="cs-checkout">No surprises at checkout</h3>
             <p>Dates, guests and the full price are shown before payment, so the total doesn't change at the last step. A clear confirmation screen closes the booking.</p>
           </div>
-          <div class="cs-image-placeholder">
-            <span>Add calendar, booking summary, payment and confirmation screens.</span>
-            <!-- Replace this placeholder with: <img src="./images/checkout.png" alt="TravelEase checkout and confirmation screens" /> -->
+          <div class="cs-detail-images">
+            <figure>
+              <img src="../../assets/images/Checkout.png" alt="TravelEase checkout screen" loading="lazy" />
+              <figcaption>Checkout</figcaption>
+            </figure>
+            <figure>
+              <img src="../../assets/images/Trip Booked Sucess.png" alt="TravelEase trip booked success screen" loading="lazy" />
+              <figcaption>Trip booked success</figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -225,9 +231,15 @@
             <h3 id="cs-favourites">Save now, decide later</h3>
             <p>People rarely book on the first visit. Favourites let them shortlist stays and return to them from their profile.</p>
           </div>
-          <div class="cs-image-placeholder">
-            <span>Add favourites, profile and settings screens.</span>
-            <!-- Replace this placeholder with: <img src="./images/favourites.png" alt="TravelEase favourites and profile screens" /> -->
+          <div class="cs-detail-images">
+            <figure>
+              <img src="../../assets/images/My favourites.png" alt="TravelEase my favourites screen" loading="lazy" />
+              <figcaption>My favourites</figcaption>
+            </figure>
+            <figure>
+              <img src="../../assets/images/My favourites-1.png" alt="TravelEase my favourites 1 screen" loading="lazy" />
+              <figcaption>My favourites 1</figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -240,9 +252,11 @@
             <h3 id="cs-style">Visual style</h3>
             <p>A calm teal palette keeps the app fresh and trustworthy. Cards, buttons, inputs and the date picker repeat across every screen, so the app feels consistent.</p>
           </div>
-          <div class="cs-image-placeholder cs-image-placeholder--teal">
-            <span>Add visual style / UI kit image.</span>
-            <!-- Replace this placeholder with: <img src="./images/style-guide.png" alt="TravelEase visual style and UI components" /> -->
+          <div class="cs-detail-images ui-kit-section">
+            <figure>
+              <img src="../../assets/images/UI Kit .png" alt="TravelEase UI kit" loading="lazy" />
+              <figcaption>UI kit</figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -251,25 +265,42 @@
       <section class="case-study-block prototype-block" aria-labelledby="prototype">
         <div class="case-study-block-header">
           <div class="eyebrow"><span class="dot-gold"></span> PROTOTYPE</div>
-          <h2 id="prototype">Click through the full booking flow.</h2>
-          <p class="case-study-text prototype-intro">Explore the TravelEase prototype from onboarding to booking confirmation.</p>
+          <h2 id="prototype">Watch the prototype walkthrough</h2>
+          <p class="case-study-text prototype-intro">See the full booking flow in action — from onboarding to booking confirmation.</p>
         </div>
 
         <div class="prototype-embed-wrap">
-          <!--
-            To embed your Figma prototype:
-            1. In Figma, open the prototype and click Share > Get embed code (or copy the prototype link).
-            2. Replace this placeholder with:
-               <iframe
-                 src="YOUR_FIGMA_EMBED_URL"
-                 title="TravelEase Figma prototype"
-                 allowfullscreen>
-               </iframe>
-          -->
-          <div class="prototype-embed-placeholder">
-            <p>Figma prototype embed</p>
-            <span>Add your Figma prototype link in <code>case-studies/travelease/index.html</code> to show the interactive flow here.</span>
-          </div>
+          <video
+            controls
+            playsinline
+            preload="metadata"
+            width="100%"
+            max-height="520px"
+            poster="../../assets/travel-case-demo/poster/stay-booking-app-demo-poster.jpg"
+            style="border-radius: 14px; border: 1px solid var(--border-light); background: #000;"
+          >
+            <!-- Mobile / tablet: 720p -->
+            <source
+              src="../../assets/travel-case-demo/720p/stay-booking-app-demo-720p.mp4"
+              type="video/mp4"
+              media="(max-width: 768px)"
+            />
+            <source
+              src="../../assets/travel-case-demo/720p/stay-booking-app-demo-720p.webm"
+              type="video/webm"
+              media="(max-width: 768px)"
+            />
+            <!-- Desktop: 1080p -->
+            <source
+              src="../../assets/travel-case-demo/1080p/stay-booking-app-demo-1080p.mp4"
+              type="video/mp4"
+            />
+            <source
+              src="../../assets/travel-case-demo/1080p/stay-booking-app-demo-1080p.webm"
+              type="video/webm"
+            />
+            Your browser does not support the video tag.
+          </video>
         </div>
       </section>
 
@@ -280,7 +311,7 @@
           <h2 id="learned">What I learned</h2>
         </div>
         <p class="case-study-text">
-          This project taught me to keep a booking path short and to show the full price early. Next, I would test the flow with real travellers to see where people hesitate.
+          Designing TravelEase end to end gave me a complete practice run of a real product process — from UX research and competitor analysis, to information architecture, wireframes, high-fidelity UI, a clickable prototype, a design system, and usability testing. It taught me to keep the booking path short, show the full price early, and test every decision with real users before finalising the flow.
         </p>
       </section>
 
