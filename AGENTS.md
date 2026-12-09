@@ -36,64 +36,58 @@ The TravelEase case study embeds a prototype walkthrough video at
 `case-studies/travelease/index.html`. Optimization was applied to keep page
 load fast while preserving quality across devices.
 
-**Source**: `assets/videos/travel-case-demo/source/stay-booking-app-demo.mov` (31 MB, QuickTime)
+**Original source**: `stay-booking-app-demo.mov` (31 MB, QuickTime) — compressed into the renditions below; source removed from repo to keep size down.
 
-**Renditions generated with ffmpeg 9.1**:
+**Production renditions** (MP4 only, universal browser support):
 
 | Rendition | Format | Size | Codec | Target |
 |-----------|--------|------|-------|--------|
 | 720p | MP4 | ~1.1 MB | H.264 + AAC | Mobile / tablet (max-width: 768px) |
-| 720p | WebM | ~1.2 MB | VP9 + Opus | Mobile / tablet (max-width: 768px) |
-| 1080p | MP4 | ~2.1 MB | H.264 + AAC | Desktop |
-| 1080p | WebM | ~2.2 MB | VP9 + Opus | Desktop |
+| 1080p | MP4 | ~2.2 MB | H.264 + AAC | Desktop |
 | Poster | JPG | ~56 KB | — | Fallback frame before play |
+
+**Folder structure** (flat, no subfolders):
+
+```
+assets/videos/travel-case-demo/
+  poster.jpg              # Poster frame
+  demo-720p.mp4           # Mobile / tablet rendition
+  demo-1080p.mp4          # Desktop rendition
+```
 
 **Optimizations applied**:
 - **Resolution switching** via `media` attribute on `<source>`: 720p for
   `(max-width: 768px)`, 1080p for desktop.
-- **Dual format**: MP4 (H.264) for Safari/broad compatibility, WebM (VP9)
-  for smaller file size on Chrome/Firefox/Edge.
+- **MP4 (H.264)** only — universal browser support (Safari, Chrome, Firefox,
+  Edge). WebM variants were dropped to keep the file count minimal.
 - **Poster frame** extracted at 1 second (`-ss 00:00:01 -vframes 1`) so
   something displays before playback.
 - **`preload="metadata"`** and `playsinline` to avoid preloading the full file.
 - **`movflags +faststart`** on MP4 so playback can start before download
   completes.
-- **CRF-based encoding** (MP4: crf 23–25; WebM: crf 32–35) balances quality
-  and file size.
+- **CRF-based encoding** (MP4: crf 23–25) balances quality and file size.
 - **Letterbox/pillarbox scaling** preserves aspect ratio without stretching.
 
-**Total**: reduced from 31 MB → ~6.7 MB across all renditions (~78% smaller).
+**Total**: reduced from 31 MB → ~3.3 MB across all production files (~89% smaller).
 
 To regenerate from the source `.mov`:
 
 ```bash
 # Poster
 ffmpeg -ss 00:00:01 -i assets/videos/travel-case-demo/source/stay-booking-app-demo.mov \
-  -vframes 1 -q:v 2 assets/videos/travel-case-demo/poster/stay-booking-app-demo-poster.jpg
+  -vframes 1 -q:v 2 assets/videos/travel-case-demo/poster.jpg
 
 # 1080p MP4
 ffmpeg -i assets/videos/travel-case-demo/source/stay-booking-app-demo.mov \
   -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2" \
   -c:v libx264 -crf 23 -preset slow -movflags +faststart -c:a aac -b:a 128k \
-  assets/videos/travel-case-demo/1080p/stay-booking-app-demo-1080p.mp4
+  assets/videos/travel-case-demo/demo-1080p.mp4
 
 # 720p MP4
 ffmpeg -i assets/videos/travel-case-demo/source/stay-booking-app-demo.mov \
   -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2" \
   -c:v libx264 -crf 25 -preset slow -movflags +faststart -c:a aac -b:a 96k \
-  assets/videos/travel-case-demo/720p/stay-booking-app-demo-720p.mp4
-
-# 1080p WebM
-ffmpeg -i assets/videos/travel-case-demo/source/stay-booking-app-demo.mov \
-  -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2" \
-  -c:v libvpx-vp9 -crf 32 -b:v 0 -c:a libopus -b:a 128k \
-  assets/videos/travel-case-demo/1080p/stay-booking-app-demo-1080p.webm
-
-# 720p WebM
-ffmpeg -i assets/videos/travel-case-demo/source/stay-booking-app-demo.mov \
-  -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2" \
-  -c:v libvpx-vp9 -crf 35 -b:v 0 -c:a libopus -b:a 96k \
-  assets/videos/travel-case-demo/720p/stay-booking-app-demo-720p.webm
+  assets/videos/travel-case-demo/demo-720p.mp4
 ```
 
 ## How to run / preview
