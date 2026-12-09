@@ -10,7 +10,7 @@ css/style.css                   # All styles (custom properties, components, res
 js/main.js                      # Nav highlighting via IntersectionObserver, clipboard helper
 assets/images/                  # Project screenshots, profile photo, mockups
 assets/docs/Varsha-Shidling-Resume.pdf  # Downloadable résumé
-assets/travel-case-demo/                          # Demo video (optimized MP4/WebM + poster)
+assets/videos/travel-case-demo/                          # Demo video (optimized MP4/WebM + poster)
   source/                               # Original .mov source (not for production)
   poster/                               # Poster frame (JPG)
   720p/                                 # Mobile/tablet renditions (mp4 + webm)
@@ -36,7 +36,7 @@ The TravelEase case study embeds a prototype walkthrough video at
 `case-studies/travelease/index.html`. Optimization was applied to keep page
 load fast while preserving quality across devices.
 
-**Source**: `assets/travel-case-demo/source/stay-booking-app-demo.mov` (31 MB, QuickTime)
+**Source**: `assets/videos/travel-case-demo/source/stay-booking-app-demo.mov` (31 MB, QuickTime)
 
 **Renditions generated with ffmpeg 9.1**:
 
@@ -68,32 +68,32 @@ To regenerate from the source `.mov`:
 
 ```bash
 # Poster
-ffmpeg -ss 00:00:01 -i assets/travel-case-demo/source/stay-booking-app-demo.mov \
-  -vframes 1 -q:v 2 assets/travel-case-demo/poster/stay-booking-app-demo-poster.jpg
+ffmpeg -ss 00:00:01 -i assets/videos/travel-case-demo/source/stay-booking-app-demo.mov \
+  -vframes 1 -q:v 2 assets/videos/travel-case-demo/poster/stay-booking-app-demo-poster.jpg
 
 # 1080p MP4
-ffmpeg -i assets/travel-case-demo/source/stay-booking-app-demo.mov \
+ffmpeg -i assets/videos/travel-case-demo/source/stay-booking-app-demo.mov \
   -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2" \
   -c:v libx264 -crf 23 -preset slow -movflags +faststart -c:a aac -b:a 128k \
-  assets/travel-case-demo/1080p/stay-booking-app-demo-1080p.mp4
+  assets/videos/travel-case-demo/1080p/stay-booking-app-demo-1080p.mp4
 
 # 720p MP4
-ffmpeg -i assets/travel-case-demo/source/stay-booking-app-demo.mov \
+ffmpeg -i assets/videos/travel-case-demo/source/stay-booking-app-demo.mov \
   -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2" \
   -c:v libx264 -crf 25 -preset slow -movflags +faststart -c:a aac -b:a 96k \
-  assets/travel-case-demo/720p/stay-booking-app-demo-720p.mp4
+  assets/videos/travel-case-demo/720p/stay-booking-app-demo-720p.mp4
 
 # 1080p WebM
-ffmpeg -i assets/travel-case-demo/source/stay-booking-app-demo.mov \
+ffmpeg -i assets/videos/travel-case-demo/source/stay-booking-app-demo.mov \
   -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2" \
   -c:v libvpx-vp9 -crf 32 -b:v 0 -c:a libopus -b:a 128k \
-  assets/travel-case-demo/1080p/stay-booking-app-demo-1080p.webm
+  assets/videos/travel-case-demo/1080p/stay-booking-app-demo-1080p.webm
 
 # 720p WebM
-ffmpeg -i assets/travel-case-demo/source/stay-booking-app-demo.mov \
+ffmpeg -i assets/videos/travel-case-demo/source/stay-booking-app-demo.mov \
   -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2" \
   -c:v libvpx-vp9 -crf 35 -b:v 0 -c:a libopus -b:a 96k \
-  assets/travel-case-demo/720p/stay-booking-app-demo-720p.webm
+  assets/videos/travel-case-demo/720p/stay-booking-app-demo-720p.webm
 ```
 
 ## How to run / preview
