@@ -9,6 +9,7 @@ index.html                      # Homepage: Home / Projects / About / Contact se
 css/style.css                   # All styles (custom properties, components, responsive)
 js/main.js                      # Nav highlighting via IntersectionObserver, clipboard helper
 assets/images/                  # Project screenshots, profile photo, mockups
+  profile.jpg                   # Profile photo
   travel-case/                  # TravelEase case study images (PNG + WebP)
     Splash.png / Splash.webp
     Home.png / Home.webp
@@ -24,7 +25,6 @@ assets/images/                  # Project screenshots, profile photo, mockups
     Walk through-1.png / Walk through-1.webp
     Sign In-1.png / Sign In-1.webp
     otp-2.png / otp-2.webp
-    profile.jpg
 assets/docs/Varsha-Shidling-Resume.pdf  # Downloadable résumé
 assets/videos/travel-case-demo/                          # Demo video (optimized MP4 + poster)
   poster.jpg              # Poster frame (JPG)
