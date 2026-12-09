@@ -10,11 +10,10 @@ css/style.css                   # All styles (custom properties, components, res
 js/main.js                      # Nav highlighting via IntersectionObserver, clipboard helper
 assets/images/                  # Project screenshots, profile photo, mockups
 assets/docs/Varsha-Shidling-Resume.pdf  # Downloadable résumé
-assets/videos/travel-case-demo/                          # Demo video (optimized MP4/WebM + poster)
-  source/                               # Original .mov source (not for production)
-  poster/                               # Poster frame (JPG)
-  720p/                                 # Mobile/tablet renditions (mp4 + webm)
-  1080p/                                # Desktop renditions (mp4 + webm)
+assets/videos/travel-case-demo/                          # Demo video (optimized MP4 + poster)
+  poster.jpg              # Poster frame (JPG)
+  demo-720p.mp4           # Mobile / tablet rendition (MP4)
+  demo-1080p.mp4          # Desktop rendition (MP4)
 case-studies/travelease/index.html      # Dedicated case study page for TravelEase
 .gitignore
 AGENTS.md
@@ -70,21 +69,21 @@ assets/videos/travel-case-demo/
 
 **Total**: reduced from 31 MB → ~3.3 MB across all production files (~89% smaller).
 
-To regenerate from the source `.mov`:
+To regenerate from the source `.mov` (kept locally, not in repo):
 
 ```bash
 # Poster
-ffmpeg -ss 00:00:01 -i assets/videos/travel-case-demo/source/stay-booking-app-demo.mov \
+ffmpeg -ss 00:00:01 -i stay-booking-app-demo.mov \
   -vframes 1 -q:v 2 assets/videos/travel-case-demo/poster.jpg
 
 # 1080p MP4
-ffmpeg -i assets/videos/travel-case-demo/source/stay-booking-app-demo.mov \
+ffmpeg -i stay-booking-app-demo.mov \
   -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2" \
   -c:v libx264 -crf 23 -preset slow -movflags +faststart -c:a aac -b:a 128k \
   assets/videos/travel-case-demo/demo-1080p.mp4
 
 # 720p MP4
-ffmpeg -i assets/videos/travel-case-demo/source/stay-booking-app-demo.mov \
+ffmpeg -i stay-booking-app-demo.mov \
   -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2" \
   -c:v libx264 -crf 25 -preset slow -movflags +faststart -c:a aac -b:a 96k \
   assets/videos/travel-case-demo/demo-720p.mp4
