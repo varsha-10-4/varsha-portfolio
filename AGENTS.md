@@ -9,6 +9,22 @@ index.html                      # Homepage: Home / Projects / About / Contact se
 css/style.css                   # All styles (custom properties, components, responsive)
 js/main.js                      # Nav highlighting via IntersectionObserver, clipboard helper
 assets/images/                  # Project screenshots, profile photo, mockups
+  travel-case/                  # TravelEase case study images (PNG + WebP)
+    Splash.png / Splash.webp
+    Home.png / Home.webp
+    Stay details.png / Stay details.webp
+    List View.png / List View.webp
+    Map view.png / Map view.webp
+    Checkout.png / Checkout.webp
+    Trip Booked Sucess.png / Trip Booked Sucess.webp
+    My favourites.png / My favourites.webp
+    My favourites-1.png / My favourites-1.webp
+    UI Kit .png / UI Kit .webp
+    Walk through.png / Walk through.webp
+    Walk through-1.png / Walk through-1.webp
+    Sign In-1.png / Sign In-1.webp
+    otp-2.png / otp-2.webp
+    profile.jpg
 assets/docs/Varsha-Shidling-Resume.pdf  # Downloadable résumé
 assets/videos/travel-case-demo/                          # Demo video (optimized MP4 + poster)
   poster.jpg              # Poster frame (JPG)
@@ -24,7 +40,7 @@ AGENTS.md
 - **Fonts**: Google Fonts — Anton (display), Plus Jakarta Sans (body), JetBrains Mono (mono/UI).
 - **Navigation**: Fixed left sidebar on desktop; stacks on top on mobile. Sections scroll with `IntersectionObserver` to highlight the active nav item and update the URL hash.
 - **Case study**: `case-studies/travelease/index.html` links back to `../../index.html#projects` and shares `css/style.css` and `js/main.js` via relative paths.
-- **Images**: Stored in `assets/images/` (PNG screenshots: Home, List View, Stay details, Map view, Splash, Walk through, Sign In, otp, profile.jpg, etc.). Case-study images are referenced with `../../assets/images/...` from the case-study page.
+- **Images**: Stored in `assets/images/` (PNG originals + WebP optimizations). TravelEase case-study images are in `assets/images/travel-case/` and referenced with `../../assets/images/travel-case/...` from the case-study page. All images use `loading="lazy"`, explicit `width`/`height` attributes, and `<picture>` elements with WebP sources + PNG fallbacks.
 - **Resume**: `assets/docs/Varsha-Shidling-Resume.pdf` — linked from Home and Contact sections.
 - **Contact**: `shidlingvarsha@gmail.com` and LinkedIn `https://www.linkedin.com/in/varsha-shidling-169340180`. Open to internships & full-time roles in Bengaluru or remote.
 - **Design tokens**: Defined in `:root` in `css/style.css` (cream/sand palette, dark sidebar `#0B0B0B`, accent `#FF3500`, TravelEase teal `#4F8A81`). Fonts, spacing, and sidebar width (`260px`) are all variable-driven.
@@ -87,6 +103,51 @@ ffmpeg -i stay-booking-app-demo.mov \
   -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2" \
   -c:v libx264 -crf 25 -preset slow -movflags +faststart -c:a aac -b:a 96k \
   assets/videos/travel-case-demo/demo-720p.mp4
+```
+
+## Image optimization (TravelEase case study)
+
+The TravelEase case study uses large PNG screenshots (originally ~9 MB total). All were converted to WebP to drastically reduce page weight while keeping PNGs as fallbacks.
+
+**PNG → WebP conversion results**:
+
+| File | PNG Size | WebP Size | Saved |
+|------|----------|-----------|-------|
+| Home.png | 2.6 MB | 266 KB | 90% |
+| Stay details.png | 2.0 MB | 244 KB | 88% |
+| My favourites.png | 2.0 MB | 200 KB | 90% |
+| List View.png | 1.0 MB | 119 KB | 89% |
+| Checkout.png | 440 KB | 101 KB | 77% |
+| Splash.png | 335 KB | 11 KB | 97% |
+| Map view.png | 369 KB | 53 KB | 86% |
+| UI Kit .png | 243 KB | 116 KB | 53% |
+| Sign In-1.png | 246 KB | 25 KB | 90% |
+| Trip Booked Sucess.png | 327 KB | 71 KB | 78% |
+| Walk through.png | 37 KB | 12 KB | 68% |
+| My favourites-1.png | 101 KB | 40 KB | 60% |
+| Walk through-1.png | 31 KB | 11 KB | 65% |
+| otp-2.png | 20 KB | 8 KB | 60% |
+
+**Total**: reduced from ~9 MB → ~1.3 MB across all case-study images (~86% smaller).
+
+**Optimizations applied**:
+- **WebP format** at quality 85 (Pillow `method=6`) — ~85–90% smaller than PNG
+- **`<picture>` element** with WebP `<source>` + PNG `<img>` fallback for Safari compatibility
+- **`loading="lazy"`** on all images — offscreen images only download when scrolled into view
+- **Explicit `width`/`height` attributes** — browser reserves layout space, preventing CLS (cumulative layout shift)
+- **Folder restructured**: case-study images moved to `assets/images/travel-case/` for clarity
+
+To regenerate WebP files from PNG:
+
+```python
+from PIL import Image
+import os, glob
+
+for f in glob.glob('assets/images/travel-case/*.png'):
+    base = os.path.splitext(f)[0]
+    with Image.open(f) as im:
+        im = im.convert('RGBA') if im.mode in ('RGBA', 'LA', 'P') else im.convert('RGB')
+        im.save(base + '.webp', 'WEBP', quality=85, method=6)
 ```
 
 ## How to run / preview
