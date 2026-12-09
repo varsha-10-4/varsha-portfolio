@@ -646,6 +646,12 @@ img {
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
 }
 
+.card-link-wrap:focus-visible .featured-project-card,
+.featured-project-card:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
 .project-visual {
   background: #e6f4f3;
   display: flex;
@@ -1303,9 +1309,11 @@ img {
 }
 
 .ui-kit-section img {
-  max-width: none;
+  max-width: 100%;
   width: auto;
+  height: auto;
   max-height: 600px;
+  display: block;
 }
 
 .cs-detail-images figcaption {
@@ -1406,6 +1414,21 @@ img {
   .meta-item:nth-child(2),
   .meta-item:nth-child(3) {
     border-bottom: 1px solid var(--border-light);
+  }
+}
+
+@media (max-width: 1024px) {
+  .hero-split-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .featured-project-card {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .project-visual {
+    min-height: 260px;
+    padding: 16px;
   }
 }
 
