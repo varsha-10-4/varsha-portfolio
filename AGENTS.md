@@ -8,6 +8,7 @@ This is a **static, single-page portfolio website** (HTML/CSS/JS) for Varsha Shi
 index.html                      # Homepage: Home / Projects / About / Contact sections
 css/style.css                   # All styles (custom properties, components, responsive)
 js/main.js                      # Nav highlighting via IntersectionObserver, clipboard helper
+js/analytics.js                 # Behaviour analytics — Clarity event tracking
 assets/images/                  # Project screenshots, profile photo, mockups
   profile.jpg                   # Profile photo
   travel-case/                  # TravelEase case study images (PNG + WebP)
@@ -39,7 +40,7 @@ AGENTS.md
 
 - **Fonts**: Google Fonts — Anton (display), Plus Jakarta Sans (body), JetBrains Mono (mono/UI).
 - **Navigation**: Fixed left sidebar on desktop; stacks on top on mobile. Sections scroll with `IntersectionObserver` to highlight the active nav item and update the URL hash.
-- **Case study**: `case-studies/travelease/index.html` links back to `../../index.html#projects` and shares `css/style.css` and `js/main.js` via relative paths.
+- **Case study**: `case-studies/travelease/index.html` links back to `../../index.html#projects` and shares `css/style.css`, `js/main.js` and `js/analytics.js` via relative paths.
 - **Images**: Stored in `assets/images/` (PNG originals + WebP optimizations). TravelEase case-study images are in `assets/images/travel-case/` and referenced with `../../assets/images/travel-case/...` from the case-study page. All images use `loading="lazy"`, explicit `width`/`height` attributes, and `<picture>` elements with WebP sources + PNG fallbacks.
 - **Resume**: `assets/docs/Varsha-Shidling-Resume.pdf` — linked from Home and Contact sections.
 - **Contact**: `shidlingvarsha@gmail.com` and LinkedIn `https://www.linkedin.com/in/varsha-shidling-169340180`. Open to internships & full-time roles in Bengaluru or remote.
@@ -150,6 +151,99 @@ for f in glob.glob('assets/images/travel-case/*.png'):
         im.save(base + '.webp', 'WEBP', quality=85, method=6)
 ```
 
+## Analytics (Microsoft Clarity)
+
+Behaviour analytics only — session replays, scroll/click heatmaps, and smart
+events. There is no page-view/traffic-counting tool (no GA4), by design.
+
+- **Project ID**: `zqz577x9xk` — dashboard at `https://clarity.microsoft.com`.
+- **Install**: the Clarity tag sits inline in the `<head>` of both
+  `index.html` and `case-studies/travelease/index.html`. It is the official
+  snippet wrapped in a guard that **skips `file://` and `localhost`** so local
+  previews never pollute the project. To test locally, append `?clarity=1`:
+  `http://localhost:8000/?clarity=1`.
+- **Event code**: `js/analytics.js` (deferred, loaded after `js/main.js` on
+  both pages). Every signal goes through one `track(eventName, tags)` helper —
+  that function plus the `<head>` tag is the entire provider surface, so
+  swapping to another tool later means editing those two places only. All
+  calls no-op when `window.clarity` is absent (ad blocker, localhost).
+- **Section reach**: `js/main.js` re-broadcasts its IntersectionObserver result
+  as a `section:active` `CustomEvent` on `document`; `js/analytics.js` listens
+  and fires `section_view` once per section per page load. Don't add a second
+  observer for this.
+
+| Event | Fired when | Tags |
+|---|---|---|
+| `section_view` | A homepage section scrolls into view (once each) | `section_reached` |
+| `case_study_open` | Click on the TravelEase card | `case_study` |
+| `resume_view` | Click on the résumé PDF link | — |
+| `email_click` | Click on any `mailto:` link | — |
+| `linkedin_click` | Click on any LinkedIn link | — |
+| `video_start` | First `play` on the case-study demo video | `video` |
+| `video_25` / `50` / `75` / `100` | Playback passes each quartile (once each) | — |
+
+Clarity's built-in video engagement only covers YouTube embeds, which is why
+the native `<video>` needs its own listeners. A stable `video` tag comes from
+`data-analytics-label` on the `<video>` element.
+
+### Every new screen or interaction must be tracked
+
+**Tracking is part of the definition of done, not a follow-up.** When you add or
+change a screen, section, link, or control, update analytics in the same commit.
+
+**1. New HTML page** — copy the inline Clarity tag from `index.html` into the new
+page's `<head>` **verbatim**, including the `file://`/localhost guard. It must
+also load `js/analytics.js` with its own relative prefix (`js/analytics.js` at
+the root, `../../js/analytics.js` one level down, and so on). This failure is
+silent — a page with no tag never appears in Clarity at all — so grep for
+`clarity.ms/tag/` and confirm every `.html` file has exactly one match.
+
+**2. New homepage section** — nothing to wire if it follows the existing
+`<section id="..." class="page-section">` convention: `section_view` fires
+automatically. A new section outside that selector needs adding to the
+`IntersectionObserver` in `js/main.js`, or it will be invisible in reports.
+
+**3. New link or control** — move it to the table above in the same commit:
+
+| What you added | How to track it |
+|---|---|
+| New external site (Behance, Dribbble, X…) | Explicit `track('<name>_click')` in the click handler — the pattern list in `analytics.js` only knows LinkedIn today |
+| New downloadable file | Extend the file-extension check in `trackLinkClick()`, or add a dedicated event |
+| New contact method (WhatsApp, Calendly…) | Its own event, e.g. `track('whatsapp_click')` |
+| New `<video>` | Automatic, provided you set `data-analytics-label="<stable-name>"` |
+| New `<a href>` on an existing page | Automatic if it matches an existing pattern (mailto, linkedin, .pdf, `case-studies/`) |
+| New **non-anchor** control (button, accordion, filter) | Needs its own listener — the delegated handler only matches `a[href]` |
+| New page/screen itself | Tag in `<head>` (step 1); its visits show up as its own URL |
+
+**4. Naming rules** — event names are stable public identifiers. Renaming an
+event starts a new filter row in Clarity and splits its history, so add a new
+event rather than repurposing an old one. Keep keys descriptive and plural-safe:
+`section_reached`, `case_study`, `video`. Stay under Clarity's 128-tag-per-page
+limit — pass extra context through `track()`'s `tags` argument, never by calling
+`window.clarity()` directly.
+
+**5. Verify** — `python3 -m http.server 8000`, open
+`http://localhost:8000/?clarity=1`, and confirm the event appears in Clarity's
+recordings filter for that session. There is no automated test for this; the
+`?clarity=1` override is the only way to exercise the tag locally.
+
+**Timing expectations** — recordings appear immediately, but custom tags take
+30 min–2 hours to show up as filters and API events a few hours. Don't assume
+a broken install if events aren't filterable right away.
+
+**Known constraints** (accepted, not bugs):
+
+- Recordings are retained **30 days**; favourites and a random sample up to
+  **9 months**. So this is "recent behaviour", not long-term history.
+- No GA-style traffic-source/channel reporting. If lifetime traffic counts are
+  ever needed, add a cookie-free tool (GoatCounter/Umami) alongside — but ask
+  first, since it means a third script on every page.
+- Consent Mode is **denied by default for EEA/UK/CH**, so Clarity sets no
+  cookies for those visitors and their sessions degrade to one-page-per-session
+  counts. There is no consent banner on the site; keep it that way unless asked.
+- Masking is **Balanced** (input fields, numbers and email addresses are
+  masked before upload), so `shidlingvarsha@gmail.com` never reaches Clarity.
+
 ## How to run / preview
 
 No install needed. Open `index.html` directly in a browser, or serve with any static server:
@@ -176,6 +270,7 @@ Then visit `http://localhost:8000`.
 8. **Clickable cards**: The TravelEase featured card on the homepage wraps the entire `.featured-project-card` in an `<a class="card-link-wrap">` anchor. The inner "Read case study" link was replaced with a `<span>` to avoid invalid nested anchors. Keyboard focus is indicated via `.card-link-wrap:focus-visible .featured-project-card` (accent outline).
 9. **UI Kit image**: `.ui-kit-section img` uses `max-width: 100%` (not `max-width: none`) to prevent overflow on narrow screens, with `max-height: 600px` cap preserved for desktop.
 10. **The `.gitignore`** covers OS files, editor/IDE artifacts, env files, logs, `node_modules/`, and common build dirs.
+11. **Analytics is part of the definition of done.** Any new page, section, link or control must be tracked in the same commit — follow the "Every new screen or interaction must be tracked" checklist in the Analytics section above. All tracking goes in `js/analytics.js` behind one `track()` helper, plus the Clarity tag in each page's `<head>`; route new events through `track()` rather than calling `clarity()` directly, and keep the `file://`/localhost guard intact. New pages without the tag are silently invisible in Clarity, so verify every `.html` file contains exactly one `clarity.ms/tag/` reference. Ask before adding any other third-party script.
 
 ## When in doubt
 

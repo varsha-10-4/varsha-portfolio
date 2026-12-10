@@ -23,6 +23,10 @@ document.addEventListener('DOMContentLoaded', () => {
           const sectionId = entry.target.getAttribute('id');
           setActiveNav(sectionId);
           history.replaceState(null, '', `#${sectionId}`);
+          // Let analytics.js (and anything else) know which section is active
+          document.dispatchEvent(
+            new CustomEvent('section:active', { detail: sectionId })
+          );
         }
       });
     }, observerOptions);
