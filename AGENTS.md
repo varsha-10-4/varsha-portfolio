@@ -186,6 +186,47 @@ Clarity's built-in video engagement only covers YouTube embeds, which is why
 the native `<video>` needs its own listeners. A stable `video` tag comes from
 `data-analytics-label` on the `<video>` element.
 
+### Every new screen or interaction must be tracked
+
+**Tracking is part of the definition of done, not a follow-up.** When you add or
+change a screen, section, link, or control, update analytics in the same commit.
+
+**1. New HTML page** — copy the inline Clarity tag from `index.html` into the new
+page's `<head>` **verbatim**, including the `file://`/localhost guard. It must
+also load `js/analytics.js` with its own relative prefix (`js/analytics.js` at
+the root, `../../js/analytics.js` one level down, and so on). This failure is
+silent — a page with no tag never appears in Clarity at all — so grep for
+`clarity.ms/tag/` and confirm every `.html` file has exactly one match.
+
+**2. New homepage section** — nothing to wire if it follows the existing
+`<section id="..." class="page-section">` convention: `section_view` fires
+automatically. A new section outside that selector needs adding to the
+`IntersectionObserver` in `js/main.js`, or it will be invisible in reports.
+
+**3. New link or control** — move it to the table above in the same commit:
+
+| What you added | How to track it |
+|---|---|
+| New external site (Behance, Dribbble, X…) | Explicit `track('<name>_click')` in the click handler — the pattern list in `analytics.js` only knows LinkedIn today |
+| New downloadable file | Extend the file-extension check in `trackLinkClick()`, or add a dedicated event |
+| New contact method (WhatsApp, Calendly…) | Its own event, e.g. `track('whatsapp_click')` |
+| New `<video>` | Automatic, provided you set `data-analytics-label="<stable-name>"` |
+| New `<a href>` on an existing page | Automatic if it matches an existing pattern (mailto, linkedin, .pdf, `case-studies/`) |
+| New **non-anchor** control (button, accordion, filter) | Needs its own listener — the delegated handler only matches `a[href]` |
+| New page/screen itself | Tag in `<head>` (step 1); its visits show up as its own URL |
+
+**4. Naming rules** — event names are stable public identifiers. Renaming an
+event starts a new filter row in Clarity and splits its history, so add a new
+event rather than repurposing an old one. Keep keys descriptive and plural-safe:
+`section_reached`, `case_study`, `video`. Stay under Clarity's 128-tag-per-page
+limit — pass extra context through `track()`'s `tags` argument, never by calling
+`window.clarity()` directly.
+
+**5. Verify** — `python3 -m http.server 8000`, open
+`http://localhost:8000/?clarity=1`, and confirm the event appears in Clarity's
+recordings filter for that session. There is no automated test for this; the
+`?clarity=1` override is the only way to exercise the tag locally.
+
 **Timing expectations** — recordings appear immediately, but custom tags take
 30 min–2 hours to show up as filters and API events a few hours. Don't assume
 a broken install if events aren't filterable right away.
@@ -229,7 +270,7 @@ Then visit `http://localhost:8000`.
 8. **Clickable cards**: The TravelEase featured card on the homepage wraps the entire `.featured-project-card` in an `<a class="card-link-wrap">` anchor. The inner "Read case study" link was replaced with a `<span>` to avoid invalid nested anchors. Keyboard focus is indicated via `.card-link-wrap:focus-visible .featured-project-card` (accent outline).
 9. **UI Kit image**: `.ui-kit-section img` uses `max-width: 100%` (not `max-width: none`) to prevent overflow on narrow screens, with `max-height: 600px` cap preserved for desktop.
 10. **The `.gitignore`** covers OS files, editor/IDE artifacts, env files, logs, `node_modules/`, and common build dirs.
-11. **Analytics**: all tracking lives in `js/analytics.js` behind one `track()` helper, plus the Clarity tag in each page's `<head>`. Route new events through `track()` rather than calling `clarity()` directly, and keep the `file://`/localhost guard intact. See the "Analytics (Microsoft Clarity)" section above before adding any other third-party script.
+11. **Analytics is part of the definition of done.** Any new page, section, link or control must be tracked in the same commit — follow the "Every new screen or interaction must be tracked" checklist in the Analytics section above. All tracking goes in `js/analytics.js` behind one `track()` helper, plus the Clarity tag in each page's `<head>`; route new events through `track()` rather than calling `clarity()` directly, and keep the `file://`/localhost guard intact. New pages without the tag are silently invisible in Clarity, so verify every `.html` file contains exactly one `clarity.ms/tag/` reference. Ask before adding any other third-party script.
 
 ## When in doubt
 
